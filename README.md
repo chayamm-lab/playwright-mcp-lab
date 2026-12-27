@@ -1,5 +1,7 @@
 # Playwright MCP Lab
 
+[![Playwright Automation Tests](https://github.com/chayamm-lab/playwright-mcp-lab/actions/workflows/playwright-tests.yml/badge.svg?branch=main)](https://github.com/chayamm-lab/playwright-mcp-lab/actions/workflows/playwright-tests.yml)
+
 An end-to-end QA automation project demonstrating the integration
 of AI-assisted exploratory testing with traditional test automation
 using Python, Playwright and Pytest.
@@ -318,9 +320,40 @@ Latest verified local regression execution after the fix:
   maintainable.
 - AI-generated findings require independent verification.
 
+## Continuous Integration
+
+Automated test execution is implemented using GitHub Actions.
+
+### Workflow Triggers
+
+- Push to the main branch
+- Pull requests targeting main
+- Manual execution
+
+### CI Environment
+
+| Component | Configuration |
+|-----------|---------------|
+| Runner | Ubuntu Latest |
+| Python | 3.15 |
+| Browser | Chromium |
+| Execution Mode | Headless |
+| Report Format | Self-contained HTML |
+| Artifact Retention | 14 days |
+
+### Verified CI Results
+
+- 10 tests passed.
+- 0 tests failed.
+- 100% pass rate.
+- HTML report successfully generated and downloaded.
+
+[View Workflow](.github/workflows/playwright-tests.yml)
+
+[View GitHub Actions](https://github.com/chayamm-lab/playwright-mcp-lab/actions)
+
 ## Future Improvements
 
-- Integrate GitHub Actions for continuous integration.
 - Add cross-browser testing.
 - Extend accessibility testing.
 - Expand negative and edge case coverage.
