@@ -1,0 +1,31 @@
+# Virtual environment
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Pytest
+.pytest_cache/
+
+# Playwright
+test-results/
+playwright-report/
+.playwright-mcp/
+
+# Environment variables
+.env
+
+# HTML Reports
+reports/
+
+# IDE
+.vscode/
+.idea/
+
+# Operating System
+Thumbs.db
+.DS_Store
+
+# Local trace files
+evidence/*.zip

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Playwright MCP Lab</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .container {
+            background: white;
+            max-width: 500px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0001;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        #add-button {
+            background: #167744;
+        }
+
+        .delete-button {
+            background: #c0392b;
+        }
+
+        .element {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin: 10px 0;
+            background: #edf2f7;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Add/Remove Elements</h1>
+
+        <button id="add-button" onclick="addElement()">
+        Add Element
+        </button>
+
+        <p>
+            Total elements:
+            <span id="count">0</span>
+        </p>
+
+        <div id="elements"></div>
+
+    </div>
+
+    <script>
+
+        let nextId = 1;
+
+        function addElement() {
+            const element = document.createElement("div");
+
+            element.className = "element";
+            element.id = "element-" + nextId;
+
+            element.innerHTML = `
+                <span>Element ${nextId}</span>
+                <button class="delete-button"
+                        onclick="deleteElement(this)">
+                    Delete
+                </button>
+            `;
+
+            document.getElementById("elements").appendChild(element);
+
+            nextId++;
+            updateCount();
+        }
+
+        function deleteElement(button) {
+        button.closest(".element").remove();
+        updateCount();
+        }
+
+        function updateCount() {
+            document.getElementById("count").textContent =
+                document.querySelectorAll(".element").length;
+        }
+
+    </script>
+
+</body>
+</html>
