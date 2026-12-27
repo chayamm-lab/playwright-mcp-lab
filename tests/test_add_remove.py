@@ -38,6 +38,7 @@ def test_delete_middle_element(app: AddRemovePage):
     expect(app.get_element(1)).to_be_visible()
     expect(app.get_element(2)).to_have_count(0)
     expect(app.get_element(3)).to_be_visible()
+
 @pytest.mark.regression
 @pytest.mark.parametrize("initial_count, delete_id", [
     (3, 1),
