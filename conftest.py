@@ -5,6 +5,7 @@ from pages.add_remove_page import AddRemovePage
 import base64
 from pytest_html.extras import png  # pyright: ignore[reportMissingTypeStubs]
 from collections.abc import Generator
+from pages.alerts_page import AlertsPage
 
 @pytest.fixture
 def app(page: Page):
@@ -39,4 +40,10 @@ def pytest_runtest_makereport(
                 setattr(report, "extras", extras)
 
     return report
+
+@pytest.fixture
+def alerts(page: Page) -> AlertsPage:
+    alerts = AlertsPage(page)
+    alerts.open()
+    return alerts
 
