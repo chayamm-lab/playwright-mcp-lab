@@ -1,3 +1,4 @@
+from pages.practice_form_page import PracticeFormPage
 import pytest
 from playwright.sync_api import Page
 from pages.add_remove_page import AddRemovePage
@@ -10,6 +11,12 @@ def app(page: Page):
     app = AddRemovePage(page)
     app.open()
     return app
+
+@pytest.fixture
+def form(page: Page) -> PracticeFormPage:
+    form = PracticeFormPage(page)
+    form.open()
+    return form
 
 @pytest.hookimpl(wrapper=True)
 def pytest_runtest_makereport(
@@ -32,3 +39,4 @@ def pytest_runtest_makereport(
                 setattr(report, "extras", extras)
 
     return report
+

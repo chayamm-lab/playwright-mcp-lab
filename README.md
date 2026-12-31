@@ -2,165 +2,33 @@
 
 [![Playwright Automation Tests](https://github.com/chayamm-lab/playwright-mcp-lab/actions/workflows/playwright-tests.yml/badge.svg?branch=main)](https://github.com/chayamm-lab/playwright-mcp-lab/actions/workflows/playwright-tests.yml)
 
-An end-to-end QA automation project demonstrating the integration
-of AI-assisted exploratory testing with traditional test automation
-using Python, Playwright and Pytest.
+This QA project uses Playwright MCP to explore browser behavior and Python, Playwright and pytest to turn reproducible findings into regression tests. It covers a local Add/Remove Elements app and the public [DemoQA Practice Form](https://demoqa.com/automation-practice-form).
 
-## Project Overview
+## Test coverage
 
-This project demonstrates a complete software testing lifecycle,
-from exploratory testing and defect investigation to automated
-regression testing and defect verification.
+The **30 December 2026 local run** collected 23 tests. **22 passed, 1 xfailed**, with one warning and no unexpected failures. The badge above tracks the separate CI run on `main`.
 
-The project combines Playwright MCP with a Python-based automation
-framework following the Page Object Model (POM) design pattern.
+| Area | Automated checks | Passed | XFAIL |
+|---|---|---:|---:|
+| [Add/Remove Elements](tests/test_add_remove.py) | Initial state, adding elements and deleting by identity | 10 | 0 |
+| [Date picker](tests/test_date_picker.py) | Regular date, leap day, missing leap day and future date selection | 4 | 0 |
+| [Subjects](tests/test_subjects.py) | Autocomplete, selective removal and duplicate prevention | 3 | 0 |
+| [Picture](tests/test_file_upload.py) | Select, replace, clear, select a text file and confirm a filename | 5 | 0 |
+| [Confirmation dialog](tests/test_file_upload.py) | Dismiss the dialog with Close | 0 | 1 |
+| **Total** | | **22** | **1** |
 
-## Project Objectives
+The future-date and text-file tests record current UI behavior. The product rules for those inputs remain unconfirmed. The picture confirmation test verifies the exact filename in the Picture row. Server transfer and storage remain unverified.
 
-- Explore web applications using Playwright MCP.
-- Identify and reproduce functional defects.
-- Perform Root Cause Analysis (RCA).
-- Design automated regression tests.
-- Implement reusable Page Objects and Pytest fixtures.
-- Generate HTML reports with screenshots on failure.
-- Document defects and verify their resolution.
+## Investigations
 
-## Testing Workflow
+### [BUG-001 — Incorrect element deletion](docs/BUG-001-delete-wrong-element.md) · Fixed locally
 
-```mermaid
-flowchart TD
-    A[Exploratory Testing with Playwright MCP]
-    B[Defect Identification]
-    C[Reproduction and Evidence Collection]
-    D[Root Cause Analysis]
-    E[Local Application Reproduction]
-    F[Automated Test Development]
-    G[Bug Fix]
-    H[Retesting and Regression Testing]
-    I[Reporting and Documentation]
+During exploration of [The Internet](https://the-internet.herokuapp.com/add_remove_elements/), clicking Delete removed the first element in all six scenarios. Under the assumption that the clicked element should disappear, two scenarios passed and four failed. The public site's intended behavior was unconfirmed.
 
-    A --> B --> C --> D --> E --> F --> G --> H --> I
-```
+The local app reproduced the behavior so the deletion logic could be corrected and retested. Checking the remaining count alone would miss a deletion of the wrong element. The parameterized tests also check which IDs remain.
 
-## Technology Stack
-
-| Technology | Purpose |
-|------------|---------|
-| Python | Automation programming language |
-| Playwright | Browser automation |
-| Playwright MCP | AI-assisted browser exploration |
-| Pytest | Test execution and management |
-| Pytest-Playwright | Browser fixtures and test integration |
-| Pytest-HTML | HTML test reports |
-| HTML, CSS, JavaScript | Local application under test |
-| Git and GitHub | Version control and collaboration |
-
-## Project Structure
-
-```text
-playwright-mcp-lab/
-├── app/
-│   └── add_remove_elements.html
-├── docs/
-│   └── BUG-001-delete-wrong-element.md
-├── evidence/
-│   ├── BUG-001-before-fix.png
-│   └── BUG-001-automation-failure.png
-├── pages/
-│   └── add_remove_page.py
-├── tests/
-│   └── test_add_remove.py
-├── conftest.py
-├── pytest.ini
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
-
-| Component | Responsibility |
-|-----------|----------------|
-| app | Local application under test |
-| pages | Page Object Model and locators |
-| tests | Automated test scenarios |
-| docs | Defect reports and investigation findings |
-| evidence | Selected testing evidence |
-| conftest.py | Shared fixtures and failure screenshot hook |
-| pytest.ini | Test execution and reporting configuration |
-| requirements.txt | Python dependencies |
-
-## Playwright MCP Investigation
-
-Exploratory testing was performed using Playwright MCP
-on the following public testing application:
-
-[The Internet – Add/Remove Elements](https://the-internet.herokuapp.com/add_remove_elements/)
-
-### Investigation Activities
-
-- Browser navigation and accessibility snapshots.
-- Dynamic element interaction.
-- DOM identity verification.
-- Exploratory testing across six scenarios.
-- JavaScript inspection and root cause analysis.
-
-### Investigation Findings
-
-Clicking a Delete button consistently removed the first
-element in all six observed scenarios.
-
-Under the expected behavior that each button should
-remove its associated element:
-
-- 6 scenarios executed.
-- 2 scenarios passed.
-- 4 scenarios failed.
-
-The intended behavior of the original public application
-was not independently confirmed.
-
-A local application was created to reproduce the behavior,
-implement automated tests and verify the correction.
-
-## Defect Investigation
-
-### BUG-001 – Incorrect Element Deletion
-
-The local application reproduced a defect in which clicking
-Delete on a selected element removed the first element.
-
-The issue was investigated using:
-
-- Manual testing
-- Playwright automation
-- Browser DevTools
-- Playwright Trace Viewer
-- Root Cause Analysis
-
-The deletion logic was corrected and verified through
-manual retesting and automated regression testing.
-
-**Status:** Closed
-
-[View Bug Report](docs/BUG-001-delete-wrong-element.md)
-
-## Test Coverage
-
-The automation suite contains 10 tests covering dynamic
-element creation, deletion and identity verification.
-
-| Test Scenario | Tests | Smoke | Regression |
-|---------------|------:|:-----:|:----------:|
-| Initial application state | 1 | Yes | Yes |
-| Add a single element | 1 | Yes | Yes |
-| Add multiple elements | 1 | No | Yes |
-| Delete the middle element | 1 | Yes | Yes |
-| Parameterized deletion scenarios | 6 | No | Yes |
-| **Total** | **10** | **3** | **10** |
-
-### Parameterized Test Scenarios
-
-| Initial Elements | Deleted Element | Expected Remaining Elements |
-|------------------|-----------------|-----------------------------|
+| Initial count | Deleted ID | Expected remaining IDs |
+|---:|---:|---|
 | 3 | 1 | 2, 3 |
 | 3 | 2 | 1, 3 |
 | 3 | 3 | 1, 2 |
@@ -168,194 +36,83 @@ element creation, deletion and identity verification.
 | 5 | 4 | 1, 2, 3, 5 |
 | 1 | 1 | None |
 
-Each deletion test verifies the total count, the absence
-of the deleted element and the visibility of the remaining
-elements.
+### BUG-002 — State and City inconsistency · Exploratory finding
 
-## Installation
+In six tested State changes, DemoQA refreshed the City options while retaining a city absent from the new list. In one submission, the confirmation showed `Uttar Pradesh Delhi`. No new request was observed after Submit. This finding has no automated test in the 23-test run.
 
-### Prerequisites
+### [BUG-003 — Close leaves the confirmation dialog open](docs/BUG-003-confirmation-close.md) · Open
 
-- Python (tested with 3.15.0)
-- Google Chrome
-- Git
+Playwright Trace Viewer showed a JavaScript exception in the Close click handler, `TypeError: Lr.findDOMNode is not a function`. Playwright MCP reproduced the failure with and without a picture. The underlying cause remains unconfirmed.
 
-The automated tests run against a local HTML application
-and do not require an external web server or MCP connection.
+The separate `test_close_confirmation_dialog` test tracks the expected failure. The filename check can still report a regression independently.
 
-### 1. Clone the repository
+[Console error](evidence/BUG-003-console-error.png) · [Click log](evidence/BUG-003-click-log.png)
+
+## Project structure
+
+| Path | Responsibility |
+|---|---|
+| [app/](app/) | Local HTML, CSS and JavaScript app |
+| [pages/](pages/) | Page Objects for element operations and the practice form |
+| [tests/](tests/) | Automated scenarios and parameterized cases |
+| [test_data/files/](test_data/files/) | Synthetic PNG, JPG and text fixtures |
+| [docs/](docs/) and [evidence/](evidence/) | Defect reports and selected screenshots |
+| [conftest.py](conftest.py) | Shared fixtures and failure screenshots |
+| [pytest.ini](pytest.ini) | Markers, browser and reporting configuration |
+| [requirements.txt](requirements.txt) | Python dependencies |
+| [GitHub Actions workflow](.github/workflows/playwright-tests.yml) | CI execution and report publication |
+
+## Installation on Windows
+
+Install Git, Python and Google Chrome. The local run used Windows 11, Python 3.15.0, Playwright 1.66.1, pytest 9.2.0, pytest-playwright 0.10.0 and pytest-html 4.2.0.
 
 ```powershell
 git clone https://github.com/chayamm-lab/playwright-mcp-lab.git
-cd playwright-mcp-lab
-```
-
-### 2. Create a virtual environment
-
-```powershell
+Set-Location playwright-mcp-lab
 python -m venv .venv
-```
-
-### 3. Activate the virtual environment
-
-```powershell
 .\.venv\Scripts\Activate.ps1
-```
-
-### 4. Install dependencies
-
-```powershell
 python -m pip install -r requirements.txt
 ```
 
-The project is configured to use the installed Google Chrome
-browser through the Playwright Chrome channel.
+Local tests use the installed Chrome channel. Once dependencies are installed, the Add/Remove suite can run offline. DemoQA tests require access to the public site. MCP is used for exploration and is optional for pytest execution.
 
-## Running Tests
+## Running tests
 
-### Run all tests
+| Scope | PowerShell command |
+|---|---|
+| Full suite with expected-failure summary | `python -m pytest -rxX` |
+| Local app only | `python -m pytest tests/test_add_remove.py` |
+| DemoQA only | `python -m pytest tests/test_date_picker.py tests/test_subjects.py tests/test_file_upload.py` |
+| Smoke | `python -m pytest -m smoke` |
+| Regression | `python -m pytest -m regression` |
+| Regression excluding smoke | `python -m pytest -m "regression and not smoke"` |
+| Deletion checks | `python -m pytest -k delete` |
+| List collected tests | `python -m pytest --collect-only` |
 
-```powershell
-python -m pytest
-```
+## Reporting and debugging
 
-### Run smoke tests
-
-```powershell
-python -m pytest -m smoke
-```
-
-### Run regression tests
-
-```powershell
-python -m pytest -m regression
-```
-
-### Run regression tests excluding smoke tests
-
-```powershell
-python -m pytest -m "regression and not smoke"
-```
-
-### Run deletion tests
-
-```powershell
-python -m pytest -k "delete"
-```
-
-### List all collected tests
-
-```powershell
-python -m pytest --collect-only
-```
-
-## Reporting and Debugging
-
-An HTML report is automatically generated after each test run.
-
-Report location:
-
-`reports/report.html`
-
-Open the report on Windows:
+Open the self-contained HTML report after a local run. The pytest hook embeds a screenshot on test failure when a browser page is available.
 
 ```powershell
 Start-Process .\reports\report.html
 ```
 
-### Reporting Features
-
-- Test execution summary
-- Individual test results
-- Execution duration
-- Assertion failure details
-- Embedded screenshots on test failure
-- Environment information
-
-A custom Pytest hook captures screenshots when a test
-fails during execution and the browser page is available.
-
-### Playwright Trace
-
-To retain traces for failed tests:
+To investigate BUG-003, run the isolated test with the expected-failure marker disabled. While the defect persists, this diagnostic run should fail at the visibility assertion.
 
 ```powershell
-python -m pytest --tracing=retain-on-failure
+python -m pytest tests/test_file_upload.py::test_close_confirmation_dialog --runxfail --tracing=on
 ```
 
-Trace files are stored in the `test-results` directory.
+Inspect the trace under `test-results/` in Playwright Trace Viewer. Compare the Close action, console exception and dialog visibility. Keep raw traces local.
 
-## Test Results
+## Continuous integration
 
-Latest verified local regression execution after the fix:
+[GitHub Actions](https://github.com/chayamm-lab/playwright-mcp-lab/actions) runs on pushes to `main`, pull requests targeting `main` and manual dispatch. The workflow installs Python 3.15 and Chromium on Ubuntu, then runs pytest headlessly with local `addopts` cleared. The report upload step runs even after test failure and retains the `playwright-html-report` artifact for 14 days.
 
-| Metric | Result |
-|--------|-------:|
-| Total tests | 10 |
-| Passed | 10 |
-| Failed | 0 |
-| Errors | 0 |
-| Pass rate | 100% |
+The previously verified CI run covered the original 10 local tests. Check the pull request run for the expanded suite.
 
-### Verified Environment
+## Next steps
 
-| Component | Version |
-|-----------|---------|
-| Operating System | Windows 11 |
-| Python | 3.15.0 |
-| Playwright | 1.66.1 |
-| Pytest | 9.2.0 |
-| Pytest-Playwright | 0.10.0 |
-| Pytest-HTML | 4.2.0 |
-
-## Key Lessons Learned
-
-- Element count assertions alone can miss functional defects.
-- Element identity verification improves test reliability.
-- Accessibility snapshots support exploratory testing.
-- Trace Viewer helps distinguish application defects from
-  automation errors.
-- Shared fixtures reduce code duplication.
-- Parameterization increases coverage while keeping tests
-  maintainable.
-- AI-generated findings require independent verification.
-
-## Continuous Integration
-
-Automated test execution is implemented using GitHub Actions.
-
-### Workflow Triggers
-
-- Push to the main branch
-- Pull requests targeting main
-- Manual execution
-
-### CI Environment
-
-| Component | Configuration |
-|-----------|---------------|
-| Runner | Ubuntu Latest |
-| Python | 3.15 |
-| Browser | Chromium |
-| Execution Mode | Headless |
-| Report Format | Self-contained HTML |
-| Artifact Retention | 14 days |
-
-### Verified CI Results
-
-- 10 tests passed.
-- 0 tests failed.
-- 100% pass rate.
-- HTML report successfully generated and downloaded.
-
-[View Workflow](.github/workflows/playwright-tests.yml)
-
-[View GitHub Actions](https://github.com/chayamm-lab/playwright-mcp-lab/actions)
-
-## Future Improvements
-
-- Add cross-browser testing.
-- Extend accessibility testing.
-- Expand negative and edge case coverage.
-- Integrate additional Playwright MCP workflows.
-- Explore AI-assisted test planning and maintenance.
+- Verify the expanded suite on CI and investigate unexpected failures.
+- Retest BUG-003 after an upstream fix and review the expected-failure marker.
+- Extend accessibility and cross-browser coverage.
